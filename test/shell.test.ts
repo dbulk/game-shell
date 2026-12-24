@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { look, press, settle, wait } from './browser.ts';
 import type { Scores, Tables } from '../src/scores.ts';
+import { choose } from '../src/start.ts';
 import { Shell, type Content, type ShellOptions } from '../src/shell.ts';
 
 /** The least a game can be */
@@ -412,4 +413,57 @@ test('Play starts a new game when there is no save, or it can not be read', asyn
     assert.equal(game.now(), 'playing');
     assert.deepEqual(game.told(), ['stop', 'new', 'go']);
   }
+});
+
+test('the page can put a text, a logo or both in place of the byline', () => {
+  const game = new TestGame({ byline: ['by Us'] });
+  const byline = (): string | undefined => game.shadowRoot?.querySelector('.byline')?.innerHTML;
+  game.setAttribute('byline', 'by <Them>'); // before it's on the page
+  document.body.append(game);
+  assert.equal(byline(), '<p>by &lt;Them&gt;</p>');
+  game.setAttribute('byline-logo', '/logo.svg');
+  assert.equal(byline(), '<img alt="" src="/logo.svg"><p>by &lt;Them&gt;</p>');
+  game.removeAttribute('byline');
+  assert.equal(byline(), '<img alt="" src="/logo.svg">');
+  game.shadowRoot?.querySelector('.byline img')?.dispatchEvent(new Event('error'));
+  assert.equal(byline(), '');
+  game.removeAttribute('byline-logo');
+  assert.equal(byline(), '<p>by Us</p>');
+});
+
+test('of a light and a dark logo, it shows the one for its background', () => {
+  for (const [color, src] of [['rgb(27, 27, 27)', '/light.svg'], ['rgb(242, 242, 242)', '/dark.svg']]) {
+    Object.assign(globalThis, { getComputedStyle: () => ({ color }) }); // jsdom's doesn't look into a shadow root
+    const game = new TestGame();
+    game.setAttribute('byline-logo', '/light.svg');
+    game.setAttribute('byline-logo-dark', '/dark.svg');
+    document.body.append(game);
+    const logo = (): string | null | undefined => game.shadowRoot?.querySelector('.byline img')?.getAttribute('src');
+    assert.equal(logo(), src);
+    game.removeAttribute('byline-logo-dark');
+    assert.equal(logo(), '/light.svg');
+  }
+});
+
+class ChoosyGame extends TestGame {
+  protected readonly choices = choose('Players', [['1', 'One'], ['2', 'Two']], '1', (players) => { this.calls.push(players); });
+}
+customElements.define('choosy-game', ChoosyGame);
+
+test('with choices, Menu goes back to them from a pause and from the end', () => {
+  const game = new ChoosyGame({ scores: undefined });
+  document.body.append(game);
+  wait(1);
+  look(game).click('Two');
+  look(game).click('Play');
+  press('Escape');
+  wait(1);
+  look(game).click('Menu');
+  assert.equal(game.now(), 'title');
+  look(game).click('Play');
+  game.end(3);
+  wait(1);
+  look(game).click('Menu');
+  assert.equal(game.now(), 'title');
+  assert.deepEqual(game.told().filter((call) => call === '2' || call === 'new'), ['2', 'new', 'new']);
 });

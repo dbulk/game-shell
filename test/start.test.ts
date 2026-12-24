@@ -59,9 +59,11 @@ test('the byline takes text, a logo, both or nothing', () => {
     [['by Us'], '<p>by Us</p>'],
     [[logo], '<img alt="Us">'],
     [[logo, 'by Us'], '<img alt="Us"><p>by Us</p>'],
-    [undefined, undefined]
+    [undefined, '']
   ] as const) {
     const { element } = new StartScreen({ name: 'Test', byline: byline && [...byline], onPlay: () => {}, pages: {} });
-    assert.equal(element.querySelector('.byline')?.innerHTML, html);
+    const shown = element.querySelector<HTMLElement>('.byline');
+    assert.equal(shown?.innerHTML, html);
+    assert.equal(shown?.hidden, html === '');
   }
 });

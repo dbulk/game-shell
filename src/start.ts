@@ -1,3 +1,4 @@
+import { fitLogos } from './byline.ts';
 import { el, makeButton } from './dom.ts';
 
 export type Content = Array<string | HTMLElement>;
@@ -39,8 +40,10 @@ export class StartScreen {
   private readonly main: HTMLElement;
   private readonly play: HTMLButtonElement;
   private readonly under = el('div', { className: 'under' });
+  private readonly byline = el('div', { className: 'byline' });
   private readonly newGame = makeButton('New Game', () => { this.offer(false); this.play.focus(); });
   private readonly keep = makeButton('Back', () => { this.back(); });
+  private readonly scheme = matchMedia('(prefers-color-scheme: dark)');
   private saved = false; // whether there's a game to resume
   private resuming = false; // whether Play would resume it
   private opened: { page: HTMLElement, back: HTMLButtonElement, from: HTMLButtonElement } | undefined;
@@ -60,11 +63,12 @@ export class StartScreen {
       return link;
     });
     this.main = el('div', { className: 'main' },
-      el('div', { className: 'top' }, title, ...byline.length === 0 ? [] : [el('div', { className: 'byline' }, ...parts(byline))]),
+      el('div', { className: 'top' }, title, this.byline),
       this.play,
       this.under,
       el('div', { className: 'links' }, ...links));
     this.element.append(...backdrop === undefined ? [] : [backdrop.element], this.main);
+    this.setByline(byline);
     this.offer(false);
   }
 
@@ -72,11 +76,20 @@ export class StartScreen {
     return !this.element.hidden;
   }
 
+  /** Replaces what's under the name */
+  setByline (byline: Content): void {
+    this.byline.replaceChildren(...parts(byline));
+    this.byline.hidden = byline.length === 0;
+    this.fit();
+  }
+
   /** With a saved game, Play turns into Resume, and New Game goes under it */
   show (saved = false): void {
     this.saved = saved;
     this.offer(saved);
     this.element.hidden = false;
+    this.scheme.addEventListener('change', this.fit);
+    this.fit();
     this.backdrop?.start();
   }
 
@@ -91,6 +104,7 @@ export class StartScreen {
 
   /** Stops what moves, such as when the game leaves the page */
   stop (): void {
+    this.scheme.removeEventListener('change', this.fit);
     this.backdrop?.stop();
   }
 
@@ -115,6 +129,12 @@ export class StartScreen {
     }
     return false;
   }
+
+  private readonly fit = (): void => {
+    if (this.element.isConnected) { // or it has no colors yet
+      fitLogos(this.byline);
+    }
+  };
 
   private offer (resume: boolean): void {
     this.resuming = resume;

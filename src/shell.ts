@@ -1,5 +1,6 @@
+import { bylineAttributes, hostByline } from './byline.ts';
 import { CountIn } from './countin.ts';
-import { Dialog } from './dialog.ts';
+import { Dialog, type DialogOptions } from './dialog.ts';
 import { el, makeButton } from './dom.ts';
 import { ownsKey } from './keys.ts';
 import { Scoreboard } from './scoreboard.ts';
@@ -23,7 +24,7 @@ export interface ShellOptions {
   readonly prefix: string
   /** The game's own, which go after the shell's */
   readonly styles: string
-  /** Under the name on the start screen */
+  /** Under the name on the start screen, unless the page around the game sets byline or byline-logo */
   readonly byline?: Content
   /** The sounds the game has. Just effects if this is left out, and none if it's empty. */
   readonly channels?: readonly Channel[]
@@ -50,7 +51,7 @@ export interface Audible {
 
 /** Everything around the rules that isn't about one game: starting, resuming, pausing and ending, dialogs, volume and scores */
 export abstract class Shell extends HTMLElement {
-  static readonly observedAttributes = volumeAttributes;
+  static readonly observedAttributes = [...volumeAttributes, ...bylineAttributes];
   /** The sounds a page around the game can set the volume of, each with an attribute such as effects-volume */
   readonly channels: readonly Channel[];
 
@@ -68,6 +69,8 @@ export abstract class Shell extends HTMLElement {
   /** Markup for the start screen to show instead of the game's name */
   protected readonly logo: string | undefined = undefined;
   protected readonly backdrop: Backdrop | undefined = undefined;
+  /** What to choose before a new game, such as from choose(). With it, dialogs have a Menu button, which goes back to the start screen to choose again. */
+  protected readonly choices: HTMLElement | undefined = undefined;
   private readonly options: ShellOptions;
   private start: StartScreen | undefined; // made when the game is first on a page
   private saved = false; // whether there's a game to resume
@@ -76,6 +79,7 @@ export abstract class Shell extends HTMLElement {
   private readonly pauseButton = this.button('Pause', () => { this.pause(); });
   private readonly dialog = new Dialog();
   private readonly countIn = new CountIn();
+  private readonly dialogPlacing = new ResizeObserver(() => { this.placeDialog(); });
   private connection = new AbortController(); // ends when the game leaves the page
 
   constructor (options: ShellOptions) {
@@ -93,7 +97,7 @@ export abstract class Shell extends HTMLElement {
       ...countIn ? [countInStyles] : [],
       styles
     ].join('');
-    this.attachShadow({ mode: 'open' }).append(el('style', {}, allStyles), this.page, this.countIn.element, this.dialog.element);
+    this.attachShadow({ mode: 'open' }).append(el('style', {}, allStyles), this.page, ...countIn ? [this.countIn.element] : [], this.dialog.element);
     this.showSound();
   }
 
@@ -119,6 +123,7 @@ export abstract class Shell extends HTMLElement {
     window.addEventListener('keydown', this.onKeyDown, { signal });
     document.addEventListener('visibilitychange', this.pause, { signal });
     this.listen?.(signal);
+    this.dialogPlacing.observe(this);
     if (this.dialog.isOpen) { // it's back, and carries on from where it was
       this.dialog.focus();
     } else {
@@ -135,13 +140,18 @@ export abstract class Shell extends HTMLElement {
     this.pause();
     this.start?.stop();
     this.connection.abort();
+    this.dialogPlacing.disconnect();
     this.sound?.close();
   }
 
-  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button */
+  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button. One that sets byline or byline-logo replaces the game's own. */
   attributeChangedCallback (name: string, _old: string | null, value: string | null): void {
-    this.volume.setAttribute(name, value);
-    this.showSound();
+    if (bylineAttributes.includes(name)) {
+      this.start?.setByline(this.byline);
+    } else {
+      this.volume.setAttribute(name, value);
+      this.showSound();
+    }
   }
 
   protected button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
@@ -157,14 +167,16 @@ export abstract class Shell extends HTMLElement {
   /** Pauses with a message of the game's own, such as between levels */
   protected interrupt (title: string, content: Content, action: string): void {
     this.enter('paused');
-    this.dialog.show({ title, content, action, onClose: () => { this.resume(); } });
+    this.placeDialog();
+    this.dialog.show({ title, content, action, onClose: () => { this.resume(); }, other: this.menu });
   }
 
   /** Ends the game and shows how it went. In a game with high scores, the note goes before the player's best. */
   protected finish (title: string, { note = '', score = 0 }: { note?: string, score?: number } = {}): void {
     const { scores: kept } = this.options;
     this.enter('over');
-    const dialog = { title, action: 'Play Again', onClose: () => { this.begin(); } };
+    this.placeDialog();
+    const dialog = { title, action: 'Play Again', onClose: () => { this.begin(); }, other: this.menu };
     if (kept === undefined) {
       this.dialog.show({ ...dialog, content: note === '' ? [] : [note] });
       return;
@@ -186,6 +198,33 @@ export abstract class Shell extends HTMLElement {
   /** Whether the dialog has been open for long enough that a click is meant for it */
   protected get dialogReady (): boolean {
     return this.dialog.ready;
+  }
+
+  private get menu (): DialogOptions['other'] {
+    if (this.choices === undefined) {
+      return undefined;
+    }
+    return {
+      label: 'Menu',
+      onClose: () => {
+        this.find(); // the game that was just left may be there to resume
+        this.enter('title');
+        this.start?.focus();
+      }
+    };
+  }
+
+  private get byline (): Content {
+    return hostByline(this, this.options.byline);
+  }
+
+  /** Under the header, which stays in use */
+  private placeDialog (): void {
+    const header = this.page.querySelector('header');
+    if (header !== null && !this.page.hidden) {
+      const below = header.getBoundingClientRect().bottom - this.getBoundingClientRect().top + this.scrollTop;
+      this.dialog.element.style.setProperty('--below', `${Math.max(0, below)}px`);
+    }
   }
 
   private find (): void {
@@ -297,12 +336,13 @@ export abstract class Shell extends HTMLElement {
   };
 
   private makeStart (): StartScreen {
-    const { name, byline, scores } = this.options;
+    const { name, scores } = this.options;
     const start = new StartScreen({
       name,
       logo: this.logo,
-      byline,
+      byline: this.byline,
       backdrop: this.backdrop,
+      choices: this.choices,
       onPlay: () => { this.leaveStart(false); },
       onResume: () => { this.leaveStart(true); },
       pages: {

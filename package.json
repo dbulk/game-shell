@@ -1,6 +1,6 @@
 {
   "name": "@dbulk/game-shell",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What goes around a small web game: start screen, pausing, dialogs, count-in and high scores",
   "keywords": [
     "game",
@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test test/*.test.ts",
-    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json"
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "watch": "npm run build && tsc -p tsconfig.build.json --watch --preserveWatchOutput"
   },
   "type": "module",
   "exports": {

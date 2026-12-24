@@ -57,11 +57,11 @@ export const dialogStyles = `
 /* Over the game only, dimming it, as the page around it stays in use */
 dialog {
   position: absolute;
-  inset: 0;
+  inset: var(--below, 0px) 0 0; /* Shell sets it to where the header ends */
   z-index: 1;
   width: min(320px, calc(100% - 32px));
   height: fit-content;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - var(--below, 0px) - 20px);
   margin: auto;
   overflow: auto;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
@@ -71,7 +71,10 @@ dialog {
   color: var(--fg);
   text-align: center;
 }
+/* What still works while play is stopped, such as the sound button, isn't dimmed */
+.page:not(.playing) header button:not(:disabled) { position: relative; z-index: 2; }
 h2 { margin: 4px 0 8px; font-size: 20px; }
+dialog > .primary + button { margin-left: 8px; }
 dialog p { margin: 0 0 18px; line-height: 1.5; white-space: pre-line; }
 /* No panel but the game's own dimmed screen, unless there's something to read closely or type into */
 dialog:not(:has(form)) {
@@ -105,7 +108,9 @@ export const startStyles = `
 .top {
   position: absolute;
   inset: 0 12px auto;
+  box-sizing: border-box;
   height: 50cqh;
+  padding: 1cqh 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -114,11 +119,11 @@ export const startStyles = `
 }
 .start h1 { flex: none; font-size: min(12cqw, 14cqh); line-height: 1; }
 .start h1 svg { display: block; fill: currentColor; }
-.byline { display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
+.byline { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
 .byline p { margin: 0; font-size: clamp(13px, 2.6cqh, 17px); opacity: .85; }
-/* A logo takes the height it's given here, so it can't crowd the name */
-.byline > :not(p) { max-width: 60cqw; max-height: 9cqh; }
-.byline > svg { height: 9cqh; }
+/* A logo takes the height it's given here, or less under a tall name */
+.byline > :not(p) { max-width: 60cqw; max-height: 15cqh; }
+.byline > svg, .byline > img { min-height: 0; height: 15cqh; object-fit: contain; }
 .play {
   --height: clamp(46px, 10cqh, 60px);
   position: absolute;
