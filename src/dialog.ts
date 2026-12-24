@@ -10,6 +10,8 @@ export interface DialogOptions {
   readonly action: string
   /** What happens once it's closed, by its button or escape() */
   readonly onClose: () => void
+  /** A second button, after the first, that closes it another way */
+  readonly other?: { readonly label: string, readonly onClose: () => void }
   /** Whether escape() closes it at the moment. It always does if this is left out. */
   readonly canEscape?: () => boolean
 }
@@ -30,24 +32,25 @@ export class Dialog {
   }
 
   show (options: DialogOptions): void {
-    const { title, content, action } = options;
+    const { title, content, action, other } = options;
     this.shown = options;
     this.shownAt = performance.now();
     this.element.ariaLabel = title;
     this.element.replaceChildren(
       el('h2', {}, title),
       ...parts(content),
-      makeButton(action, () => { this.close(); }, 'primary')
+      makeButton(action, () => { this.close(); }, 'primary'),
+      ...other === undefined ? [] : [makeButton(other.label, () => { this.close(other.onClose); })]
     );
     this.element.show();
     this.focus();
   }
 
   /** Does nothing in its first moment */
-  close (): void {
+  close (then = this.shown?.onClose): void {
     if (this.isOpen && this.ready) {
       this.element.close();
-      this.shown?.onClose();
+      then?.();
     }
   }
 

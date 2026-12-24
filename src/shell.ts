@@ -1,6 +1,6 @@
 import { bylineAttributes, hostByline } from './byline.ts';
 import { CountIn } from './countin.ts';
-import { Dialog } from './dialog.ts';
+import { Dialog, type DialogOptions } from './dialog.ts';
 import { el, makeButton } from './dom.ts';
 import { ownsKey } from './keys.ts';
 import { Scoreboard } from './scoreboard.ts';
@@ -69,6 +69,8 @@ export abstract class Shell extends HTMLElement {
   /** Markup for the start screen to show instead of the game's name */
   protected readonly logo: string | undefined = undefined;
   protected readonly backdrop: Backdrop | undefined = undefined;
+  /** What to choose before a new game, such as from choose(). With it, dialogs have a Menu button, which goes back to the start screen to choose again. */
+  protected readonly choices: HTMLElement | undefined = undefined;
   private readonly options: ShellOptions;
   private start: StartScreen | undefined; // made when the game is first on a page
   private saved = false; // whether there's a game to resume
@@ -166,7 +168,7 @@ export abstract class Shell extends HTMLElement {
   protected interrupt (title: string, content: Content, action: string): void {
     this.enter('paused');
     this.placeDialog();
-    this.dialog.show({ title, content, action, onClose: () => { this.resume(); } });
+    this.dialog.show({ title, content, action, onClose: () => { this.resume(); }, other: this.menu });
   }
 
   /** Ends the game and shows how it went. In a game with high scores, the note goes before the player's best. */
@@ -174,7 +176,7 @@ export abstract class Shell extends HTMLElement {
     const { scores: kept } = this.options;
     this.enter('over');
     this.placeDialog();
-    const dialog = { title, action: 'Play Again', onClose: () => { this.begin(); } };
+    const dialog = { title, action: 'Play Again', onClose: () => { this.begin(); }, other: this.menu };
     if (kept === undefined) {
       this.dialog.show({ ...dialog, content: note === '' ? [] : [note] });
       return;
@@ -196,6 +198,20 @@ export abstract class Shell extends HTMLElement {
   /** Whether the dialog has been open for long enough that a click is meant for it */
   protected get dialogReady (): boolean {
     return this.dialog.ready;
+  }
+
+  private get menu (): DialogOptions['other'] {
+    if (this.choices === undefined) {
+      return undefined;
+    }
+    return {
+      label: 'Menu',
+      onClose: () => {
+        this.find(); // the game that was just left may be there to resume
+        this.enter('title');
+        this.start?.focus();
+      }
+    };
   }
 
   private get byline (): Content {
@@ -326,6 +342,7 @@ export abstract class Shell extends HTMLElement {
       logo: this.logo,
       byline: this.byline,
       backdrop: this.backdrop,
+      choices: this.choices,
       onPlay: () => { this.leaveStart(false); },
       onResume: () => { this.leaveStart(true); },
       pages: {

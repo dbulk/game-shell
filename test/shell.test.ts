@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { look, press, settle, wait } from './browser.ts';
 import type { Scores, Tables } from '../src/scores.ts';
+import { choose } from '../src/start.ts';
 import { Shell, type Content, type ShellOptions } from '../src/shell.ts';
 
 /** The least a game can be */
@@ -428,4 +429,27 @@ test('the page can put a text, a logo or both in place of the byline', () => {
   assert.equal(byline(), '');
   game.removeAttribute('byline-logo');
   assert.equal(byline(), '<p>by Us</p>');
+});
+
+class ChoosyGame extends TestGame {
+  protected readonly choices = choose('Players', [['1', 'One'], ['2', 'Two']], '1', (players) => { this.calls.push(players); });
+}
+customElements.define('choosy-game', ChoosyGame);
+
+test('with choices, Menu goes back to them from a pause and from the end', () => {
+  const game = new ChoosyGame({ scores: undefined });
+  document.body.append(game);
+  wait(1);
+  look(game).click('Two');
+  look(game).click('Play');
+  press('Escape');
+  wait(1);
+  look(game).click('Menu');
+  assert.equal(game.now(), 'title');
+  look(game).click('Play');
+  game.end(3);
+  wait(1);
+  look(game).click('Menu');
+  assert.equal(game.now(), 'title');
+  assert.deepEqual(game.told().filter((call) => call === '2' || call === 'new'), ['2', 'new', 'new']);
 });

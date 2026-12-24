@@ -185,7 +185,7 @@ class PebbleGame extends Shell {
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
 - **Byline:** the page can replace yours with `byline` and `byline-logo`.
-- `logo` and `backdrop` are fields to set. `startCount` and `listen(signal)` are there if you need them.
+- `logo`, `backdrop` and `choices` are fields to set. With `choices`, such as from `choose()`, every dialog has a Menu button that goes back to the start screen. `startCount` and `listen(signal)` are there if you need them.
 
 ## Development
 
