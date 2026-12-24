@@ -72,6 +72,20 @@ start.show(hasSavedGame); // then Play says Resume, with New Game under it
 
 `logo` is put in as markup, so never pass it anything from a user. `back()` is for the Escape key, and `stop()` for when the game leaves the page.
 
+### `hostByline`
+
+Lets the page around the game say whose site it is, with a text, a logo or both under the game's name:
+
+```html
+<pebble-game byline="by Us" byline-logo="/logo.svg"></pebble-game>
+```
+
+`Shell` does this by itself. Without it, make `bylineAttributes` part of your element's `observedAttributes`, and when one changes:
+
+```ts
+start.setByline(hostByline(this, ['by Us'])); // the second is the game's own, for when the page sets neither
+```
+
 ### `Scene`
 
 A canvas that moves behind the start screen, and holds still for reduced motion.
@@ -169,6 +183,7 @@ class PebbleGame extends Shell {
 - **High scores** and the **count-in** are off unless asked for. Without high scores the game ends in a plain dialog.
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
+- **Byline:** the page can replace yours with `byline` and `byline-logo`.
 - `logo` and `backdrop` are fields to set. `startCount` and `listen(signal)` are there if you need them.
 
 ## Development
