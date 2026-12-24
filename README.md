@@ -80,6 +80,8 @@ Lets the page around the game say whose site it is, with a text, a logo or both 
 <pebble-game byline="by Us" byline-logo="/logo.svg"></pebble-game>
 ```
 
+A logo that needs a light and a dark version has the second in `byline-logo-dark`. The start screen shows that one where its own text is light, so a game that's always dark gets it whatever the player's setting is.
+
 `Shell` does this by itself. Without it, make `bylineAttributes` part of your element's `observedAttributes`, and when one changes:
 
 ```ts
@@ -184,7 +186,7 @@ class PebbleGame extends Shell {
 - **Your parts of the page** go in `this.page`, after its header. While play is stopped they are `inert`, but the header isn't, so the sound can be changed. `this.page` itself still gets clicks then, so if you listen on it or on `window`, check `this.state`.
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
-- **Byline:** the page can replace yours with `byline` and `byline-logo`.
+- **Byline:** the page can replace yours with `byline`, `byline-logo` and `byline-logo-dark`.
 - `logo`, `backdrop` and `choices` are fields to set. With `choices`, such as from `choose()`, every dialog has a Menu button that goes back to the start screen. `startCount` and `listen(signal)` are there if you need them.
 
 ## Development
