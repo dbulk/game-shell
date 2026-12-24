@@ -57,11 +57,11 @@ export const dialogStyles = `
 /* Over the game only, dimming it, as the page around it stays in use */
 dialog {
   position: absolute;
-  inset: 0;
+  inset: var(--below, 0px) 0 0; /* Shell sets it to where the header ends */
   z-index: 1;
   width: min(320px, calc(100% - 32px));
   height: fit-content;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - var(--below, 0px) - 20px);
   margin: auto;
   overflow: auto;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
@@ -71,6 +71,8 @@ dialog {
   color: var(--fg);
   text-align: center;
 }
+/* What still works while play is stopped, such as the sound button, isn't dimmed */
+.page:not(.playing) header button:not(:disabled) { position: relative; z-index: 2; }
 h2 { margin: 4px 0 8px; font-size: 20px; }
 dialog p { margin: 0 0 18px; line-height: 1.5; white-space: pre-line; }
 /* No panel but the game's own dimmed screen, unless there's something to read closely or type into */

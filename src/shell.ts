@@ -77,6 +77,7 @@ export abstract class Shell extends HTMLElement {
   private readonly pauseButton = this.button('Pause', () => { this.pause(); });
   private readonly dialog = new Dialog();
   private readonly countIn = new CountIn();
+  private readonly dialogPlacing = new ResizeObserver(() => { this.placeDialog(); });
   private connection = new AbortController(); // ends when the game leaves the page
 
   constructor (options: ShellOptions) {
@@ -120,6 +121,7 @@ export abstract class Shell extends HTMLElement {
     window.addEventListener('keydown', this.onKeyDown, { signal });
     document.addEventListener('visibilitychange', this.pause, { signal });
     this.listen?.(signal);
+    this.dialogPlacing.observe(this);
     if (this.dialog.isOpen) { // it's back, and carries on from where it was
       this.dialog.focus();
     } else {
@@ -136,6 +138,7 @@ export abstract class Shell extends HTMLElement {
     this.pause();
     this.start?.stop();
     this.connection.abort();
+    this.dialogPlacing.disconnect();
     this.sound?.close();
   }
 
@@ -162,6 +165,7 @@ export abstract class Shell extends HTMLElement {
   /** Pauses with a message of the game's own, such as between levels */
   protected interrupt (title: string, content: Content, action: string): void {
     this.enter('paused');
+    this.placeDialog();
     this.dialog.show({ title, content, action, onClose: () => { this.resume(); } });
   }
 
@@ -169,6 +173,7 @@ export abstract class Shell extends HTMLElement {
   protected finish (title: string, { note = '', score = 0 }: { note?: string, score?: number } = {}): void {
     const { scores: kept } = this.options;
     this.enter('over');
+    this.placeDialog();
     const dialog = { title, action: 'Play Again', onClose: () => { this.begin(); } };
     if (kept === undefined) {
       this.dialog.show({ ...dialog, content: note === '' ? [] : [note] });
@@ -195,6 +200,15 @@ export abstract class Shell extends HTMLElement {
 
   private get byline (): Content {
     return hostByline(this, this.options.byline);
+  }
+
+  /** Under the header, which stays in use */
+  private placeDialog (): void {
+    const header = this.page.querySelector('header');
+    if (header !== null && !this.page.hidden) {
+      const below = header.getBoundingClientRect().bottom - this.getBoundingClientRect().top + this.scrollTop;
+      this.dialog.element.style.setProperty('--below', `${Math.max(0, below)}px`);
+    }
   }
 
   private find (): void {
