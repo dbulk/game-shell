@@ -9,7 +9,7 @@ It is a set of little helpers in TypeScript. Each does one thing and works witho
 It is published as a file on each [release](https://github.com/dbulk/game-shell/releases), not on npm:
 
 ```sh
-npm install https://github.com/dbulk/game-shell/releases/download/v0.1.1/dbulk-game-shell-0.1.1.tgz
+npm install https://github.com/dbulk/game-shell/releases/download/v0.1.2/dbulk-game-shell-0.1.2.tgz
 ```
 
 Bundle it into your game's script, with Vite or the like.
