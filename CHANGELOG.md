@@ -2,6 +2,10 @@
 
 A change that needs edits in games raises the middle number until 1.0, and says here what to edit.
 
+## v0.1.2 - 2026-12-24
+
+- Everything grows with a box larger than 1000 by 800, so that buttons, dialogs and the start screen aren't tiny in full screen. `baseStyles` has the unit for it, `--px`: write your own sizes as `calc(12 * var(--px))` to match
+
 ## v0.1.1 - 2026-12-23
 
 - The page around a game can set `byline` and `byline-logo` on it, to put a text, a logo or both under the game's name. `Shell` does this by itself

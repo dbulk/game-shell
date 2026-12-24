@@ -9,7 +9,7 @@ It is a set of little helpers in TypeScript. Each does one thing and works witho
 It is published as a file on each [release](https://github.com/dbulk/game-shell/releases), not on npm:
 
 ```sh
-npm install https://github.com/dbulk/game-shell/releases/download/v0.1.1/dbulk-game-shell-0.1.1.tgz
+npm install https://github.com/dbulk/game-shell/releases/download/v0.1.2/dbulk-game-shell-0.1.2.tgz
 ```
 
 Bundle it into your game's script, with Vite or the like.
@@ -38,6 +38,8 @@ Set the look with these, on `:host` or on a part such as `.start`:
 | `--veil` | behind a page that's open in the start screen |
 
 `baseStyles` has light and dark colors for the first four. Your rules come after both, so if you set one of those on `:host`, set it for dark as well.
+
+Everything grows with a box larger than 1000 by 800, so that it isn't tiny in full screen. The unit for it is `--px`, which is a pixel in any box up to that size. Write your own sizes with it to match, such as `calc(12 * var(--px))`. It's worked out from the box where it's used, so don't use it inside a container of your own.
 
 ## The helpers
 
