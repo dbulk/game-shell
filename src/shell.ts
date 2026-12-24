@@ -94,7 +94,7 @@ export abstract class Shell extends HTMLElement {
       ...countIn ? [countInStyles] : [],
       styles
     ].join('');
-    this.attachShadow({ mode: 'open' }).append(el('style', {}, allStyles), this.page, this.countIn.element, this.dialog.element);
+    this.attachShadow({ mode: 'open' }).append(el('style', {}, allStyles), this.page, ...countIn ? [this.countIn.element] : [], this.dialog.element);
     this.showSound();
   }
 
