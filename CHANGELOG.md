@@ -9,6 +9,7 @@ A change that needs edits in games raises the middle number until 1.0, and says 
 - In `Shell`, header buttons that work while play is stopped aren't dimmed, and dialogs open under the header. Disable buttons of your own there that do nothing then
 - `Shell` takes `choices` for the start screen. With them, its dialogs have a Menu button to go back and choose again. `Dialog` takes a second button as `other`
 - The page can set `byline-logo-dark` too, and start screens show whichever logo suits their background
+- A logo in the byline is larger, and shrinks if the game's name leaves it little room
 
 ## v0.1.0 - 2026-12-23
 
