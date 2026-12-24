@@ -1,3 +1,4 @@
+import { bylineAttributes, hostByline } from './byline.ts';
 import { CountIn } from './countin.ts';
 import { Dialog } from './dialog.ts';
 import { el, makeButton } from './dom.ts';
@@ -23,7 +24,7 @@ export interface ShellOptions {
   readonly prefix: string
   /** The game's own, which go after the shell's */
   readonly styles: string
-  /** Under the name on the start screen */
+  /** Under the name on the start screen, unless the page around the game sets byline or byline-logo */
   readonly byline?: Content
   /** The sounds the game has. Just effects if this is left out, and none if it's empty. */
   readonly channels?: readonly Channel[]
@@ -50,7 +51,7 @@ export interface Audible {
 
 /** Everything around the rules that isn't about one game: starting, resuming, pausing and ending, dialogs, volume and scores */
 export abstract class Shell extends HTMLElement {
-  static readonly observedAttributes = volumeAttributes;
+  static readonly observedAttributes = [...volumeAttributes, ...bylineAttributes];
   /** The sounds a page around the game can set the volume of, each with an attribute such as effects-volume */
   readonly channels: readonly Channel[];
 
@@ -138,10 +139,14 @@ export abstract class Shell extends HTMLElement {
     this.sound?.close();
   }
 
-  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button */
+  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button. One that sets byline or byline-logo replaces the game's own. */
   attributeChangedCallback (name: string, _old: string | null, value: string | null): void {
-    this.volume.setAttribute(name, value);
-    this.showSound();
+    if (bylineAttributes.includes(name)) {
+      this.start?.setByline(this.byline);
+    } else {
+      this.volume.setAttribute(name, value);
+      this.showSound();
+    }
   }
 
   protected button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
@@ -186,6 +191,10 @@ export abstract class Shell extends HTMLElement {
   /** Whether the dialog has been open for long enough that a click is meant for it */
   protected get dialogReady (): boolean {
     return this.dialog.ready;
+  }
+
+  private get byline (): Content {
+    return hostByline(this, this.options.byline);
   }
 
   private find (): void {
@@ -297,11 +306,11 @@ export abstract class Shell extends HTMLElement {
   };
 
   private makeStart (): StartScreen {
-    const { name, byline, scores } = this.options;
+    const { name, scores } = this.options;
     const start = new StartScreen({
       name,
       logo: this.logo,
-      byline,
+      byline: this.byline,
       backdrop: this.backdrop,
       onPlay: () => { this.leaveStart(false); },
       onResume: () => { this.leaveStart(true); },

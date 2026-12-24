@@ -118,7 +118,7 @@ export const startStyles = `
 .byline p { margin: 0; font-size: clamp(13px, 2.6cqh, 17px); opacity: .85; }
 /* A logo takes the height it's given here, so it can't crowd the name */
 .byline > :not(p) { max-width: 60cqw; max-height: 9cqh; }
-.byline > svg { height: 9cqh; }
+.byline > svg, .byline > img { height: 9cqh; object-fit: contain; }
 .play {
   --height: clamp(46px, 10cqh, 60px);
   position: absolute;

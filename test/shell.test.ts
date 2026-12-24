@@ -413,3 +413,19 @@ test('Play starts a new game when there is no save, or it can not be read', asyn
     assert.deepEqual(game.told(), ['stop', 'new', 'go']);
   }
 });
+
+test('the page can put a text, a logo or both in place of the byline', () => {
+  const game = new TestGame({ byline: ['by Us'] });
+  const byline = (): string | undefined => game.shadowRoot?.querySelector('.byline')?.innerHTML;
+  game.setAttribute('byline', 'by <Them>'); // before it's on the page
+  document.body.append(game);
+  assert.equal(byline(), '<p>by &lt;Them&gt;</p>');
+  game.setAttribute('byline-logo', '/logo.svg');
+  assert.equal(byline(), '<img alt="" src="/logo.svg"><p>by &lt;Them&gt;</p>');
+  game.removeAttribute('byline');
+  assert.equal(byline(), '<img alt="" src="/logo.svg">');
+  game.shadowRoot?.querySelector('.byline img')?.dispatchEvent(new Event('error'));
+  assert.equal(byline(), '');
+  game.removeAttribute('byline-logo');
+  assert.equal(byline(), '<p>by Us</p>');
+});

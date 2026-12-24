@@ -39,6 +39,7 @@ export class StartScreen {
   private readonly main: HTMLElement;
   private readonly play: HTMLButtonElement;
   private readonly under = el('div', { className: 'under' });
+  private readonly byline = el('div', { className: 'byline' });
   private readonly newGame = makeButton('New Game', () => { this.offer(false); this.play.focus(); });
   private readonly keep = makeButton('Back', () => { this.back(); });
   private saved = false; // whether there's a game to resume
@@ -60,16 +61,23 @@ export class StartScreen {
       return link;
     });
     this.main = el('div', { className: 'main' },
-      el('div', { className: 'top' }, title, ...byline.length === 0 ? [] : [el('div', { className: 'byline' }, ...parts(byline))]),
+      el('div', { className: 'top' }, title, this.byline),
       this.play,
       this.under,
       el('div', { className: 'links' }, ...links));
     this.element.append(...backdrop === undefined ? [] : [backdrop.element], this.main);
+    this.setByline(byline);
     this.offer(false);
   }
 
   get shown (): boolean {
     return !this.element.hidden;
+  }
+
+  /** Replaces what's under the name */
+  setByline (byline: Content): void {
+    this.byline.replaceChildren(...parts(byline));
+    this.byline.hidden = byline.length === 0;
   }
 
   /** With a saved game, Play turns into Resume, and New Game goes under it */

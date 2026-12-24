@@ -1,4 +1,5 @@
 // Shell is on its own, in shell.ts, as it can't be loaded without a browser
+export { bylineAttributes, hostByline } from './byline.ts';
 export { CountIn } from './countin.ts';
 export type { Comparison, Comparisons, Counts } from './counts.ts';
 export { Dialog, type DialogOptions } from './dialog.ts';
