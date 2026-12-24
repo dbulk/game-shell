@@ -431,6 +431,20 @@ test('the page can put a text, a logo or both in place of the byline', () => {
   assert.equal(byline(), '<p>by Us</p>');
 });
 
+test('of a light and a dark logo, it shows the one for its background', () => {
+  for (const [color, src] of [['rgb(27, 27, 27)', '/light.svg'], ['rgb(242, 242, 242)', '/dark.svg']]) {
+    Object.assign(globalThis, { getComputedStyle: () => ({ color }) }); // jsdom's doesn't look into a shadow root
+    const game = new TestGame();
+    game.setAttribute('byline-logo', '/light.svg');
+    game.setAttribute('byline-logo-dark', '/dark.svg');
+    document.body.append(game);
+    const logo = (): string | null | undefined => game.shadowRoot?.querySelector('.byline img')?.getAttribute('src');
+    assert.equal(logo(), src);
+    game.removeAttribute('byline-logo-dark');
+    assert.equal(logo(), '/light.svg');
+  }
+});
+
 class ChoosyGame extends TestGame {
   protected readonly choices = choose('Players', [['1', 'One'], ['2', 'Two']], '1', (players) => { this.calls.push(players); });
 }
