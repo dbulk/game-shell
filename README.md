@@ -181,6 +181,7 @@ class PebbleGame extends Shell {
 
 - **State** is `title`, `counting`, `playing`, `paused` or `over`. Call `pause()`, `interrupt(title, content, action)` between levels, and `finish(title, { score, note })` at the end.
 - **High scores** and the **count-in** are off unless asked for. Without high scores the game ends in a plain dialog.
+- **Your parts of the page** go in `this.page`, after its header. While play is stopped they are `inert`, but the header isn't, so the sound can be changed. `this.page` itself still gets clicks then, so if you listen on it or on `window`, check `this.state`.
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
 - **Byline:** the page can replace yours with `byline` and `byline-logo`.
