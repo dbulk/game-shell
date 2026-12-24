@@ -1,0 +1,42 @@
+{
+  "name": "@dbulk/game-shell",
+  "version": "0.1.0",
+  "description": "What goes around a small web game: start screen, pausing, dialogs, count-in and high scores",
+  "keywords": [
+    "game",
+    "start screen",
+    "high scores",
+    "custom element"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dbulk/game-shell.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --test test/*.test.ts",
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./shell": "./dist/shell.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "author": "Dave Bulkin",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
