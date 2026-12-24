@@ -74,6 +74,7 @@ dialog {
 /* What still works while play is stopped, such as the sound button, isn't dimmed */
 .page:not(.playing) header button:not(:disabled) { position: relative; z-index: 2; }
 h2 { margin: 4px 0 8px; font-size: 20px; }
+dialog > .primary + button { margin-left: 8px; }
 dialog p { margin: 0 0 18px; line-height: 1.5; white-space: pre-line; }
 /* No panel but the game's own dimmed screen, unless there's something to read closely or type into */
 dialog:not(:has(form)) {
