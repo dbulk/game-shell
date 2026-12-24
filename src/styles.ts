@@ -108,7 +108,9 @@ export const startStyles = `
 .top {
   position: absolute;
   inset: 0 12px auto;
+  box-sizing: border-box;
   height: 50cqh;
+  padding: 1cqh 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -117,11 +119,11 @@ export const startStyles = `
 }
 .start h1 { flex: none; font-size: min(12cqw, 14cqh); line-height: 1; }
 .start h1 svg { display: block; fill: currentColor; }
-.byline { display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
+.byline { min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
 .byline p { margin: 0; font-size: clamp(13px, 2.6cqh, 17px); opacity: .85; }
-/* A logo takes the height it's given here, so it can't crowd the name */
-.byline > :not(p) { max-width: 60cqw; max-height: 9cqh; }
-.byline > svg, .byline > img { height: 9cqh; object-fit: contain; }
+/* A logo takes the height it's given here, or less under a tall name */
+.byline > :not(p) { max-width: 60cqw; max-height: 15cqh; }
+.byline > svg, .byline > img { min-height: 0; height: 15cqh; object-fit: contain; }
 .play {
   --height: clamp(46px, 10cqh, 60px);
   position: absolute;
