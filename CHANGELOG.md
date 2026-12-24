@@ -6,6 +6,7 @@ A change that needs edits in games raises the middle number until 1.0, and says 
 
 - The page around a game can set `byline` and `byline-logo` on it, to put a text, a logo or both under the game's name. `Shell` does this by itself
 - `hostByline`, `bylineAttributes` and `StartScreen`'s `setByline` do the same for a game without `Shell`
+- In `Shell`, header buttons that work while play is stopped aren't dimmed, and dialogs open under the header. Disable buttons of your own there that do nothing then
 
 ## v0.1.0 - 2026-12-23
 
