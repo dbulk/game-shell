@@ -2,6 +2,13 @@
 
 A change that needs edits in games raises the middle number until 1.0, and says here what to edit.
 
+## v0.1.3 - 2026-12-24
+
+- Every dialog of a `Shell` game has a Menu button, back to the start screen, where a paused game can be resumed. Before, only a game with `choices` had one. If a choice changes the game being played, keep it for the next one instead
+- The start screen fires `startopen` and `startclose`, for the page around the game to make room for the play
+- `best`, for `Shell` and `StartScreen`, has the start screen say which way to hold a phone
+- With a header placed beside the play, dialogs use the whole height
+
 ## v0.1.2 - 2026-12-24
 
 - Everything grows with a box larger than 1000 by 800, so that buttons, dialogs and the start screen aren't tiny in full screen. `baseStyles` has the unit for it, `--px`: write your own sizes as `calc(12 * var(--px))` to match

@@ -90,6 +90,8 @@ A logo that needs a light and a dark version has the second in `byline-logo-dark
 start.setByline(hostByline(this, ['by Us'])); // the second is the game's own, for when the page sets neither
 ```
 
+As it opens and closes, it fires `startopen` and `startclose`. They bubble out of the element, so the page around the game can make room for the play, such as by hiding its own bars on a phone.
+
 ### `Scene`
 
 A canvas that moves behind the start screen, and holds still for reduced motion.
@@ -189,7 +191,7 @@ class PebbleGame extends Shell {
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
 - **Byline:** the page can replace yours with `byline`, `byline-logo` and `byline-logo-dark`.
-- `logo`, `backdrop` and `choices` are fields to set. With `choices`, such as from `choose()`, every dialog has a Menu button that goes back to the start screen. `startCount` and `listen(signal)` are there if you need them.
+- `logo`, `backdrop` and `choices` are fields to set. `choices` is such as from `choose()`. Every dialog has a Menu button that goes back to the start screen, where a paused game can be resumed. Keep what's chosen apart from the game being played, as it's for the next one. The option `best`, `'upright'` or `'sideways'`, has the start screen say which way to hold a phone when it's held the other way. `startCount` and `listen(signal)` are there if you need them.
 
 ## Development
 
