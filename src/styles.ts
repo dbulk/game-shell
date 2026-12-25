@@ -158,6 +158,12 @@ export const startStyles = `${unit}
 .choices { display: contents; }
 .under button { min-height: calc(44 * var(--px)); padding: 0 calc(14 * var(--px)); }
 .under [aria-pressed=true] { background: var(--go, var(--accent)); color: var(--on-go, #fff); }
+/* Only for a phone, held the other way */
+.hint { display: none; width: 100%; margin: 0; font-size: calc(15 * var(--px)); opacity: .85; }
+@media (pointer: coarse) {
+  @container (orientation: portrait) { .hint.sideways { display: block; } }
+  @container (orientation: landscape) { .hint.upright { display: block; } }
+}
 .links { position: absolute; inset: auto calc(8 * var(--px)) 2.5cqh; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(6 * var(--px)); }
 .links button { min-height: calc(44 * var(--px)); padding: 0 calc(12 * var(--px)); }
 .sub {
