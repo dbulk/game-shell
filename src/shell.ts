@@ -30,6 +30,8 @@ export interface ShellOptions {
   readonly channels?: readonly Channel[]
   /** Counts 3, 2, 1 before play carries on */
   readonly countIn?: boolean
+  /** The way to hold a phone that suits the game best, for the start screen to say */
+  readonly best?: 'upright' | 'sideways'
   /** For a game with high scores */
   readonly scores?: {
     /** What the page's service calls them */
@@ -69,11 +71,12 @@ export abstract class Shell extends HTMLElement {
   /** Markup for the start screen to show instead of the game's name */
   protected readonly logo: string | undefined = undefined;
   protected readonly backdrop: Backdrop | undefined = undefined;
-  /** What to choose before a new game, such as from choose(). With it, dialogs have a Menu button, which goes back to the start screen to choose again. */
+  /** What to choose before a new game, such as from choose(). */
   protected readonly choices: HTMLElement | undefined = undefined;
   private readonly options: ShellOptions;
   private start: StartScreen | undefined; // made when the game is first on a page
   private saved = false; // whether there's a game to resume
+  private left = false; // whether the game there is was left by Menu, and can be carried on with
   private finding: Promise<void> | undefined; // while it looks for one
   private readonly soundButton = this.button('', () => { this.volume.toggle(); this.showSound(); });
   private readonly pauseButton = this.button('Pause', () => { this.pause(); });
@@ -200,13 +203,12 @@ export abstract class Shell extends HTMLElement {
     return this.dialog.ready;
   }
 
+  /** Goes back to the start screen, where the game that was paused can be resumed */
   private get menu (): DialogOptions['other'] {
-    if (this.choices === undefined) {
-      return undefined;
-    }
     return {
       label: 'Menu',
       onClose: () => {
+        this.left = this.state === 'paused' && this.findSaved === undefined;
         this.find(); // the game that was just left may be there to resume
         this.enter('title');
         this.start?.focus();
@@ -218,11 +220,12 @@ export abstract class Shell extends HTMLElement {
     return hostByline(this, this.options.byline);
   }
 
-  /** Under the header, which stays in use */
+  /** Under the header, which stays in use, unless that's beside the play */
   private placeDialog (): void {
     const header = this.page.querySelector('header');
     if (header !== null && !this.page.hidden) {
-      const below = header.getBoundingClientRect().bottom - this.getBoundingClientRect().top + this.scrollTop;
+      const beside = window.getComputedStyle(header).position === 'absolute';
+      const below = beside ? 0 : header.getBoundingClientRect().bottom - this.getBoundingClientRect().top + this.scrollTop;
       this.dialog.element.style.setProperty('--below', `${Math.max(0, below)}px`);
     }
   }
@@ -247,6 +250,8 @@ export abstract class Shell extends HTMLElement {
           this.leaveStart(this.saved);
         }
       });
+    } else if (resume && this.left) {
+      this.resume(); // the page's scores know of it already
     } else if (resume) {
       this.announce();
       this.resume();
@@ -257,6 +262,7 @@ export abstract class Shell extends HTMLElement {
 
   /** Starts a new game */
   private begin (): void {
+    this.left = false;
     this.newGame();
     this.announce();
     this.play();
@@ -301,7 +307,7 @@ export abstract class Shell extends HTMLElement {
     this.page.classList.toggle('playing', playing);
     this.pauseButton.disabled = !active;
     if (state === 'title') {
-      this.start?.show(this.saved);
+      this.start?.show(this.saved || this.left);
     } else {
       this.start?.hide();
     }
@@ -336,13 +342,14 @@ export abstract class Shell extends HTMLElement {
   };
 
   private makeStart (): StartScreen {
-    const { name, scores } = this.options;
+    const { name, scores, best } = this.options;
     const start = new StartScreen({
       name,
       logo: this.logo,
       byline: this.byline,
       backdrop: this.backdrop,
       choices: this.choices,
+      best,
       onPlay: () => { this.leaveStart(false); },
       onResume: () => { this.leaveStart(true); },
       pages: {

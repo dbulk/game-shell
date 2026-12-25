@@ -20,6 +20,8 @@ export interface StartOptions {
   readonly backdrop?: Backdrop
   /** What to choose before a new game, such as a level. It goes under Play, so it can't move it. */
   readonly choices?: HTMLElement
+  /** The way to hold a phone that suits the game best. Held the other way, it says so. */
+  readonly best?: 'upright' | 'sideways'
   /** Starts a new game */
   readonly onPlay: () => void
   /** Carries on with the saved game. Needed only in a game that saves. */
@@ -32,7 +34,10 @@ export interface StartOptions {
 export const parts = (content: Content): HTMLElement[] =>
   content.map((part) => typeof part === 'string' ? el('p', {}, part) : part);
 
-/** What a game opens on. It fills the game's box, with Play always in the same place. */
+/**
+ * What a game opens on. It fills the game's box, with Play always in the same place. As it opens and closes it fires
+ * startopen and startclose, which reach the page around the game, so that can make room for the play.
+ */
 export class StartScreen {
   readonly element = el('div', { className: 'start' });
   private readonly backdrop: Backdrop | undefined;
@@ -41,6 +46,7 @@ export class StartScreen {
   private readonly play: HTMLButtonElement;
   private readonly under = el('div', { className: 'under' });
   private readonly byline = el('div', { className: 'byline' });
+  private readonly hint: HTMLElement | undefined;
   private readonly newGame = makeButton('New Game', () => { this.offer(false); this.play.focus(); });
   private readonly keep = makeButton('Back', () => { this.back(); });
   private readonly scheme = matchMedia('(prefers-color-scheme: dark)');
@@ -48,9 +54,10 @@ export class StartScreen {
   private resuming = false; // whether Play would resume it
   private opened: { page: HTMLElement, back: HTMLButtonElement, from: HTMLButtonElement } | undefined;
 
-  constructor ({ name, logo, byline = [], backdrop, choices, onPlay, onResume, pages }: StartOptions) {
+  constructor ({ name, logo, byline = [], backdrop, choices, best, onPlay, onResume, pages }: StartOptions) {
     this.backdrop = backdrop;
     this.choices = choices;
+    this.hint = best === undefined ? undefined : el('p', { className: `hint ${best}` }, `Better ${best}`);
     this.play = makeButton('Play', () => { (this.resuming ? onResume : onPlay)?.(); }, 'play');
     const title = el('h1', { ariaLabel: name });
     if (logo === undefined) {
@@ -88,6 +95,7 @@ export class StartScreen {
     this.saved = saved;
     this.offer(saved);
     this.element.hidden = false;
+    this.tell('startopen');
     this.scheme.addEventListener('change', this.fit);
     this.fit();
     this.backdrop?.start();
@@ -98,6 +106,7 @@ export class StartScreen {
       // Or the hidden button would still get keys until the next frame
       this.element.querySelector<HTMLElement>(':focus')?.blur();
       this.element.hidden = true;
+      this.tell('startclose');
       this.stop();
     }
   }
@@ -130,6 +139,10 @@ export class StartScreen {
     return false;
   }
 
+  private tell (type: string): void {
+    this.element.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
+  }
+
   private readonly fit = (): void => {
     if (this.element.isConnected) { // or it has no colors yet
       fitLogos(this.byline);
@@ -141,7 +154,7 @@ export class StartScreen {
     this.play.textContent = resume ? 'Resume' : 'Play';
     this.under.replaceChildren(...resume
       ? [this.newGame]
-      : [...this.choices === undefined ? [] : [this.choices], ...this.saved ? [this.keep] : []]);
+      : [this.choices, this.saved ? this.keep : this.hint].filter((part) => part !== undefined));
   }
 
   private open (label: string, content: Content, from: HTMLButtonElement): void {

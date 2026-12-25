@@ -318,7 +318,7 @@ test('without high scores there is no button for them, and the end is a plain di
   assert.deepEqual([...game.shadowRoot?.querySelectorAll('.links button') ?? []].map(({ textContent }) => textContent), ['How to Play', 'Credits']);
   look(game).click('Play');
   game.end(5, 'Well played.');
-  assert.equal(look(game).text, 'You got 5Well played.Play Again');
+  assert.equal(look(game).text, 'You got 5Well played.Play AgainMenu');
   assert.equal(localStorage.getItem('test:mine'), null);
   wait(1);
   press('Escape');
@@ -460,10 +460,47 @@ test('with choices, Menu goes back to them from a pause and from the end', () =>
   wait(1);
   look(game).click('Menu');
   assert.equal(game.now(), 'title');
+  look(game).click('New Game');
   look(game).click('Play');
   game.end(3);
   wait(1);
   look(game).click('Menu');
   assert.equal(game.now(), 'title');
   assert.deepEqual(game.told().filter((call) => call === '2' || call === 'new'), ['2', 'new', 'new']);
+});
+
+test('a paused game left by Menu can be resumed, but one that ended can not', () => {
+  const service = host();
+  const game = playing();
+  game.scores = service;
+  press('Escape');
+  wait(1);
+  look(game).click('Menu');
+  assert.equal(game.now(), 'title');
+  const play = game.shadowRoot?.querySelector<HTMLElement>('.start .play');
+  assert.equal(play?.textContent, 'Resume');
+  play?.click();
+  wait(3.1);
+  assert.equal(game.now(), 'playing');
+  assert.equal(game.calls.filter((call) => call === 'new').length, 1);
+  assert.deepEqual(service.calls, []); // it's the run they know of already
+  game.end(3);
+  wait(1);
+  look(game).click('Menu');
+  look(game).click('Play');
+  assert.equal(game.calls.filter((call) => call === 'new').length, 2);
+});
+
+test('the page around it hears the start screen open and close', () => {
+  const heard: string[] = [];
+  const note = ({ type }: Event): void => { heard.push(type); };
+  document.body.addEventListener('startopen', note);
+  document.body.addEventListener('startclose', note);
+  const game = playing();
+  press('Escape');
+  wait(1);
+  look(game).click('Menu');
+  document.body.removeEventListener('startopen', note);
+  document.body.removeEventListener('startclose', note);
+  assert.deepEqual(heard, ['startopen', 'startclose', 'startopen']);
 });
