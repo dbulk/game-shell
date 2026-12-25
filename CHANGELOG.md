@@ -2,7 +2,7 @@
 
 A change that needs edits in games raises the middle number until 1.0, and says here what to edit.
 
-## Unreleased
+## v0.1.3 - 2026-12-24
 
 - Every dialog of a `Shell` game has a Menu button, back to the start screen, where a paused game can be resumed. Before, only a game with `choices` had one. If a choice changes the game being played, keep it for the next one instead
 - The start screen fires `startopen` and `startclose`, for the page around the game to make room for the play
