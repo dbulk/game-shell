@@ -9,7 +9,7 @@ It is a set of little helpers in TypeScript. Each does one thing and works witho
 It is published as a file on each [release](https://github.com/dbulk/game-shell/releases), not on npm:
 
 ```sh
-npm install https://github.com/dbulk/game-shell/releases/download/v0.1.2/dbulk-game-shell-0.1.2.tgz
+npm install https://github.com/dbulk/game-shell/releases/download/v0.1.4/dbulk-game-shell-0.1.4.tgz
 ```
 
 Bundle it into your game's script, with Vite or the like.
@@ -185,7 +185,7 @@ class PebbleGame extends Shell {
 }
 ```
 
-- **State** is `title`, `counting`, `playing`, `paused` or `over`. Call `pause()`, `interrupt(title, content, action)` between levels, and `finish(title, { score, note })` at the end.
+- **State** is `title`, `counting`, `playing`, `paused` or `over`. Call `pause()`, `interrupt(title, content, action)` between levels, with `{ countIn: false }` after those if nothing moves until the player does something, and `finish(title, { score, note })` at the end.
 - **High scores** and the **count-in** are off unless asked for. Without high scores the game ends in a plain dialog.
 - **Your parts of the page** go in `this.page`, after its header. While play is stopped they are `inert`, but the header isn't, so the sound can be changed. `this.page` itself still gets clicks then, so if you listen on it or on `window`, check `this.state`.
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
