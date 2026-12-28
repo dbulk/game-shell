@@ -82,6 +82,7 @@ export abstract class Shell extends HTMLElement {
   private readonly pauseButton = this.button('Pause', () => { this.pause(); });
   private readonly dialog = new Dialog();
   private readonly countIn = new CountIn();
+  private countNext = true; // whether to count in when play carries on, if the game does at all
   private readonly dialogPlacing = new ResizeObserver(() => { this.placeDialog(); });
   private connection = new AbortController(); // ends when the game leaves the page
 
@@ -167,8 +168,12 @@ export abstract class Shell extends HTMLElement {
     }
   };
 
-  /** Pauses with a message of the game's own, such as between levels */
-  protected interrupt (title: string, content: Content, action: string): void {
+  /**
+   * Pauses with a message of the game's own, such as between levels. With countIn false, play carries on without the count,
+   * for when nothing moves until the player does something.
+   */
+  protected interrupt (title: string, content: Content, action: string, { countIn = true }: { countIn?: boolean } = {}): void {
+    this.countNext = countIn;
     this.enter('paused');
     this.placeDialog();
     this.dialog.show({ title, content, action, onClose: () => { this.resume(); }, other: this.menu });
@@ -275,7 +280,7 @@ export abstract class Shell extends HTMLElement {
 
   /** Counts in first if the game wants that, as something may be about to hit */
   private resume (): void {
-    if (this.options.countIn === true) {
+    if (this.options.countIn === true && this.countNext) {
       this.ready();
       this.enter('counting');
       this.countIn.start(() => { this.play(); });
