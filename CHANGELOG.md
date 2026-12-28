@@ -2,6 +2,10 @@
 
 A change that needs edits in games raises the middle number until 1.0, and says here what to edit.
 
+## v0.1.4 - 2026-12-28
+
+- `interrupt` takes `{ countIn: false }` as a last, optional argument, to carry on without the count, such as at a new level where the ball waits to be launched
+
 ## v0.1.3 - 2026-12-24
 
 - Every dialog of a `Shell` game has a Menu button, back to the start screen, where a paused game can be resumed. Before, only a game with `choices` had one. If a choice changes the game being played, keep it for the next one instead

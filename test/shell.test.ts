@@ -30,7 +30,7 @@ class TestGame extends Shell {
   /** What it was told, but for the sound */
   told (): string[] { return this.calls.filter((call) => call !== 'unlock' && call !== 'close'); }
   end (score: number, note?: string): void { this.finish(`You got ${score}`, { score, note }); }
-  level (): void { this.interrupt('Level 2', ['Well done'], 'Start'); }
+  level (options?: { countIn: boolean }): void { this.interrupt('Level 2', ['Well done'], 'Start', options); }
   protected newGame (): void { this.calls.push('new'); }
   protected setPlaying (playing: boolean): void { this.calls.push(playing ? 'go' : 'stop'); }
   protected helpContent (): Content { return ['Press things']; }
@@ -311,6 +311,34 @@ test('without the count-in, play carries on at once', () => {
   wait(1);
   press('Escape');
   assert.equal(game.now(), 'playing');
+});
+
+test('an interruption can skip the count, even by way of the menu, but the next pause counts again', () => {
+  for (const viaMenu of [false, true]) {
+    const game = playing();
+    game.level({ countIn: false });
+    wait(1);
+    if (viaMenu) {
+      look(game).click('Menu');
+      look(game).click('Resume');
+    } else {
+      look(game).click('Start');
+    }
+    assert.equal(game.now(), 'playing');
+    press('Escape');
+    wait(1);
+    look(game).click('Resume');
+    assert.equal(game.now(), 'counting');
+    game.remove();
+  }
+});
+
+test('an interruption counts in unless told not to', () => {
+  const game = playing();
+  game.level();
+  wait(1);
+  look(game).click('Start');
+  assert.equal(game.now(), 'counting');
 });
 
 test('without high scores there is no button for them, and the end is a plain dialog', () => {
