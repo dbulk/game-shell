@@ -44,6 +44,7 @@ export class Dialog {
     );
     this.element.show();
     this.focus();
+    this.element.scrollTop = 0; // a long one is read from the top, and showing it scrolls to its first button
   }
 
   /** Does nothing in its first moment */
@@ -63,6 +64,6 @@ export class Dialog {
 
   /** To the button that closes it, not the first one in it, such as a tab of the scores */
   focus (): void {
-    this.element.querySelector<HTMLElement>(':scope > .primary')?.focus();
+    this.element.querySelector<HTMLElement>(':scope > .primary')?.focus({ preventScroll: true });
   }
 }
