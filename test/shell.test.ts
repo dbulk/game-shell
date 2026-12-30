@@ -443,33 +443,42 @@ test('Play starts a new game when there is no save, or it can not be read', asyn
   }
 });
 
-test('the page can put a text, a logo or both in place of the byline', () => {
+test('the page can put a text in place of the byline', () => {
   const game = new TestGame({ byline: ['by Us'] });
   const byline = (): string | undefined => game.shadowRoot?.querySelector('.byline')?.innerHTML;
   game.setAttribute('byline', 'by <Them>'); // before it's on the page
   document.body.append(game);
   assert.equal(byline(), '<p>by &lt;Them&gt;</p>');
-  game.setAttribute('byline-logo', '/logo.svg');
-  assert.equal(byline(), '<img alt="" src="/logo.svg"><p>by &lt;Them&gt;</p>');
   game.removeAttribute('byline');
-  assert.equal(byline(), '<img alt="" src="/logo.svg">');
-  game.shadowRoot?.querySelector('.byline img')?.dispatchEvent(new Event('error'));
-  assert.equal(byline(), '');
-  game.removeAttribute('byline-logo');
   assert.equal(byline(), '<p>by Us</p>');
+});
+
+/** The logos on the start screen, with the credits open or not */
+const logos = (game: TestGame): HTMLImageElement[] => [...game.shadowRoot?.querySelectorAll<HTMLImageElement>('.start img') ?? []];
+
+test('the page can put its logo on the credits, and only there', () => {
+  const game = place();
+  look(game).click('Credits');
+  assert.deepEqual(logos(game), []);
+  look(game).click('Back');
+  game.setAttribute('credits-logo', '/logo.svg');
+  assert.deepEqual(logos(game), []);
+  look(game).click('Credits');
+  const [logo] = logos(game);
+  assert.equal(logo.getAttribute('src'), '/logo.svg');
+  assert.equal(logo.nextElementSibling?.textContent, 'Made by us');
+  logo.dispatchEvent(new Event('error'));
+  assert.deepEqual(logos(game), []);
 });
 
 test('of a light and a dark logo, it shows the one for its background', () => {
   for (const [color, src] of [['rgb(27, 27, 27)', '/light.svg'], ['rgb(242, 242, 242)', '/dark.svg']]) {
     Object.assign(globalThis, { getComputedStyle: () => ({ color }) }); // jsdom's doesn't look into a shadow root
-    const game = new TestGame();
-    game.setAttribute('byline-logo', '/light.svg');
-    game.setAttribute('byline-logo-dark', '/dark.svg');
-    document.body.append(game);
-    const logo = (): string | null | undefined => game.shadowRoot?.querySelector('.byline img')?.getAttribute('src');
-    assert.equal(logo(), src);
-    game.removeAttribute('byline-logo-dark');
-    assert.equal(logo(), '/light.svg');
+    const game = place();
+    game.setAttribute('credits-logo', '/light.svg');
+    game.setAttribute('credits-logo-dark', '/dark.svg');
+    look(game).click('Credits');
+    assert.deepEqual(logos(game).map((logo) => logo.getAttribute('src')), [src]);
   }
 });
 

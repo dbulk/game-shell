@@ -2,8 +2,10 @@
 
 A change that needs edits in games raises the middle number until 1.0, and says here what to edit.
 
-## Unreleased
+## v0.2.0 - 2026-12-29
 
+- The logo of the page around the game is on the credits page, not the start screen. The page sets it with `credits-logo` and `credits-logo-dark`, and `byline-logo` and `byline-logo-dark` are gone. `Shell` does this by itself. Without it, start your credits with `...hostLogo(this)`
+- `link` makes a link that opens a new tab, for the credits. Links on the start screen's pages have the color of the text
 - A dialog too long for the box opens at its top, not scrolled down to its button
 
 ## v0.1.4 - 2026-12-28
