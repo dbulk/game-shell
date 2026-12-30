@@ -1,5 +1,5 @@
-import { fitLogos } from './byline.ts';
 import { el, makeButton } from './dom.ts';
+import { fitLogos } from './logo.ts';
 
 export type Content = Array<string | HTMLElement>;
 
@@ -87,7 +87,6 @@ export class StartScreen {
   setByline (byline: Content): void {
     this.byline.replaceChildren(...parts(byline));
     this.byline.hidden = byline.length === 0;
-    this.fit();
   }
 
   /** With a saved game, Play turns into Resume, and New Game goes under it */
@@ -97,7 +96,6 @@ export class StartScreen {
     this.element.hidden = false;
     this.tell('startopen');
     this.scheme.addEventListener('change', this.fit);
-    this.fit();
     this.backdrop?.start();
   }
 
@@ -144,8 +142,8 @@ export class StartScreen {
   }
 
   private readonly fit = (): void => {
-    if (this.element.isConnected) { // or it has no colors yet
-      fitLogos(this.byline);
+    if (this.opened !== undefined) {
+      fitLogos(this.opened.page);
     }
   };
 
@@ -163,6 +161,7 @@ export class StartScreen {
     this.opened = { page, back, from };
     this.main.inert = true;
     this.element.append(page);
+    this.fit();
     back.focus({ preventScroll: true }); // it's under a long table, which is read from the top
   }
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import './browser.ts';
 
-const { el } = await import('../src/dom.ts');
+const { el, link } = await import('../src/dom.ts');
 const { StartScreen, choose } = await import('../src/start.ts'); // once there's a browser for it
 
 let log: string[] = [];
@@ -66,4 +66,9 @@ test('the byline takes text, a logo, both or nothing', () => {
     assert.equal(shown?.innerHTML, html);
     assert.equal(shown?.hidden, html === '');
   }
+});
+
+test('a link opens a new tab, and leaves the game where it is', () => {
+  const { target, rel, href, textContent } = link('MIT license', 'https://example.com/LICENSE');
+  assert.deepEqual([target, rel, href, textContent], ['_blank', 'noopener noreferrer', 'https://example.com/LICENSE', 'MIT license']);
 });

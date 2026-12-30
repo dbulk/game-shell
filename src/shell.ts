@@ -3,6 +3,7 @@ import { CountIn } from './countin.ts';
 import { Dialog, type DialogOptions } from './dialog.ts';
 import { el, makeButton } from './dom.ts';
 import { ownsKey } from './keys.ts';
+import { hostLogo } from './logo.ts';
 import { Scoreboard } from './scoreboard.ts';
 import { MyScores, type Scores } from './scores.ts';
 import { StartScreen, type Backdrop, type Content } from './start.ts';
@@ -24,7 +25,7 @@ export interface ShellOptions {
   readonly prefix: string
   /** The game's own, which go after the shell's */
   readonly styles: string
-  /** Under the name on the start screen, unless the page around the game sets byline or byline-logo */
+  /** Under the name on the start screen, unless the page around the game sets byline */
   readonly byline?: Content
   /** The sounds the game has. Just effects if this is left out, and none if it's empty. */
   readonly channels?: readonly Channel[]
@@ -148,7 +149,7 @@ export abstract class Shell extends HTMLElement {
     this.sound?.close();
   }
 
-  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button. One that sets byline or byline-logo replaces the game's own. */
+  /** A page that sets effects-volume, from 0 to 1, takes over from the game's own sound button. One that sets byline replaces the game's own. */
   attributeChangedCallback (name: string, _old: string | null, value: string | null): void {
     if (bylineAttributes.includes(name)) {
       this.start?.setByline(this.byline);
@@ -360,7 +361,7 @@ export abstract class Shell extends HTMLElement {
       pages: {
         ...scores === undefined ? {} : { 'High Scores': () => [this.openScores()] },
         'How to Play': () => this.helpContent(),
-        Credits: () => this.creditsContent()
+        Credits: () => [...hostLogo(this), ...this.creditsContent()]
       }
     });
     this.shadowRoot?.append(start.element);
