@@ -179,6 +179,8 @@ export const startStyles = `${unit}
 /* In the middle, or from the top if it's too long to fit */
 .sub h2 { margin: auto 0 calc(12 * var(--px)); font-size: calc(26 * var(--px)); }
 .sub > p { max-width: calc(420 * var(--px)); margin: 0 0 calc(16 * var(--px)); line-height: 1.5; white-space: pre-line; }
+.sub a { color: inherit; }
+.sub > .host-logo { flex: none; max-width: 100%; height: clamp(calc(64 * var(--px)), 18cqh, calc(140 * var(--px))); margin-bottom: calc(16 * var(--px)); object-fit: contain; }
 .sub > button { flex: none; min-height: calc(44 * var(--px)); margin-bottom: auto; padding: 0 calc(14 * var(--px)); }
 @container (max-height: 400px) {
   .links { bottom: calc(4 * var(--px)); }

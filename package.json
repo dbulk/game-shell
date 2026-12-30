@@ -1,6 +1,6 @@
 {
   "name": "@dbulk/game-shell",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "What goes around a small web game: start screen, pausing, dialogs, count-in and high scores",
   "keywords": [
     "game",

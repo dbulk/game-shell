@@ -9,7 +9,7 @@ It is a set of little helpers in TypeScript. Each does one thing and works witho
 It is published as a file on each [release](https://github.com/dbulk/game-shell/releases), not on npm:
 
 ```sh
-npm install https://github.com/dbulk/game-shell/releases/download/v0.1.4/dbulk-game-shell-0.1.4.tgz
+npm install https://github.com/dbulk/game-shell/releases/download/v0.2.0/dbulk-game-shell-0.2.0.tgz
 ```
 
 Bundle it into your game's script, with Vite or the like.
@@ -74,23 +74,39 @@ start.show(hasSavedGame); // then Play says Resume, with New Game under it
 
 `logo` is put in as markup, so never pass it anything from a user. `back()` is for the Escape key, and `stop()` for when the game leaves the page.
 
+As it opens and closes, it fires `startopen` and `startclose`. They bubble out of the element, so the page around the game can make room for the play, such as by hiding its own bars on a phone.
+
 ### `hostByline`
 
-Lets the page around the game say whose site it is, with a text, a logo or both under the game's name:
+Lets the page around the game say whose site it is, with a text under the game's name:
 
 ```html
-<pebble-game byline="by Us" byline-logo="/logo.svg"></pebble-game>
+<pebble-game byline="by Us"></pebble-game>
 ```
-
-A logo that needs a light and a dark version has the second in `byline-logo-dark`. The start screen shows that one where its own text is light, so a game that's always dark gets it whatever the player's setting is.
 
 `Shell` does this by itself. Without it, make `bylineAttributes` part of your element's `observedAttributes`, and when one changes:
 
 ```ts
-start.setByline(hostByline(this, ['by Us'])); // the second is the game's own, for when the page sets neither
+start.setByline(hostByline(this, ['by Us'])); // the second is the game's own, for when the page doesn't set one
 ```
 
-As it opens and closes, it fires `startopen` and `startclose`. They bubble out of the element, so the page around the game can make room for the play, such as by hiding its own bars on a phone.
+### `hostLogo`, `link`
+
+Lets the page around the game put its logo at the top of the credits:
+
+```html
+<pebble-game credits-logo="/logo.svg" credits-logo-dark="/logo-dark.svg"></pebble-game>
+```
+
+`credits-logo-dark` is for a logo that needs a light and a dark version. The start screen shows that one where its own text is light, so a game that's always dark gets it whatever the player's setting is.
+
+`Shell` does this by itself. Without it, start the page with `hostLogo`. There is nothing to observe, as the page is made each time it's opened:
+
+```ts
+pages: { Credits: () => [...hostLogo(this), el('p', {}, 'Made by ', link('Us', 'https://example.com'))] }
+```
+
+`link(text, address)` always opens a new tab, so that nobody loses their game by following it.
 
 ### `Scene`
 
@@ -190,7 +206,7 @@ class PebbleGame extends Shell {
 - **Your parts of the page** go in `this.page`, after its header. While play is stopped they are `inert`, but the header isn't, so the sound can be changed. `this.page` itself still gets clicks then, so if you listen on it or on `window`, check `this.state`.
 - **Saved games:** add `findSaved()`, which loads the save and resolves to whether there was one. Play then says Resume, and never replaces a save that is still loading.
 - **Sounds** are `['effects']` unless you pass `channels`. With `[]` there is no sound button.
-- **Byline:** the page can replace yours with `byline`, `byline-logo` and `byline-logo-dark`.
+- **Byline and logo:** the page can replace your byline with `byline`, and put its logo on the credits with `credits-logo` and `credits-logo-dark`.
 - `logo`, `backdrop` and `choices` are fields to set. `choices` is such as from `choose()`. Every dialog has a Menu button that goes back to the start screen, where a paused game can be resumed. Keep what's chosen apart from the game being played, as it's for the next one. The option `best`, `'upright'` or `'sideways'`, has the start screen say which way to hold a phone when it's held the other way. `startCount` and `listen(signal)` are there if you need them.
 
 ## Development
